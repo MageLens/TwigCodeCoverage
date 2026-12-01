@@ -1,0 +1,17 @@
+{
+    "name": "magelens/twig-code-coverage",
+    "description": "Source mapping for Twig template coverage",
+    "type": "library",
+    "require": {
+        "php": ">=8.2",
+        "twig/twig": "^3.28"
+    },
+    "autoload": {
+        "psr-4": {
+            "MageLens\\TwigCodeCoverage\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "@php tests/parser.php"
+    }
+}

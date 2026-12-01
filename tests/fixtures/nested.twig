@@ -1,0 +1,19 @@
+{# comment #}
+{% block outer %}
+    {% block inner %}
+        {%- if enabled %}
+            {% for item in items %}
+                {{-
+                    must_not_run(item)
+                -}}
+                {# comment #}
+            {% else %}
+                Nothing here
+            {% endfor %}
+        {% elseif fallback %}
+            {{ 'fallback' }}
+        {% else %}
+            {{ ' ' }}
+        {% endif %}
+    {% endblock %}
+{% endblock %}
