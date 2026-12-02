@@ -27,7 +27,7 @@ final class TemplateParser
     }
 
     /**
-     * @return array{path: string, fingerprint: string, units: list<array{kind: string, line: int}>}
+     * @return array{path: string, fingerprint: string, units: list<array{kind: string, line: int}>, blocks: list<array>, references: list<array>}
      * @throws \Twig\Error\SyntaxError
      */
     public function parse(Source $source): array
@@ -37,10 +37,12 @@ final class TemplateParser
         $structures = [];
         $this->indexStructures($tree, $structures);
 
+        $path = $source->getPath() ?: $source->getName();
         return [
-            'path' => $source->getPath() ?: $source->getName(),
+            'path' => $path,
             'fingerprint' => hash('sha256', $source->getCode()),
-            'units' => $this->extractUnits($tokens, $structures),
+            'units' => $this->extractUnits(clone $tokens, $structures),
+            ...TemplateReferences::read($tokens, $source, $path),
         ];
     }
 
