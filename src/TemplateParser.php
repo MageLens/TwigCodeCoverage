@@ -15,7 +15,6 @@ use Twig\Node\ForNode;
 use Twig\Node\IfNode;
 use Twig\Node\ModuleNode;
 use Twig\Node\Node;
-use Twig\Parser;
 use Twig\Source;
 use Twig\Token;
 use Twig\TokenStream;
@@ -27,20 +26,23 @@ final class TemplateParser
     }
 
     /**
-     * @return array{path: string, fingerprint: string, units: list<array{kind: string, line: int}>}
+     * @return array{path: string, fingerprint: string, units: list<array{kind: string, line: int}>, blocks: list<array>, references: list<array>}
      * @throws \Twig\Error\SyntaxError
      */
     public function parse(Source $source): array
     {
         $tokens = $this->twig->tokenize($source);
-        $tree = (new Parser($this->twig))->parse(clone $tokens);
+        $parser = new ReferenceAwareParser($this->twig);
+        $tree = $parser->parse(clone $tokens);
         $structures = [];
         $this->indexStructures($tree, $structures);
 
+        $path = $source->getPath() ?: $source->getName();
         return [
-            'path' => $source->getPath() ?: $source->getName(),
+            'path' => $path,
             'fingerprint' => hash('sha256', $source->getCode()),
-            'units' => $this->extractUnits($tokens, $structures),
+            'units' => $this->extractUnits(clone $tokens, $structures),
+            ...TemplateReferences::read($tokens, $source, $path, $parser->macroCalls()),
         ];
     }
 

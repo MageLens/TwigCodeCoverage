@@ -1,0 +1,17 @@
+{% extends '@Storefront/base.twig' %}
+{% use '@Storefront/trait.twig' with headline as imported_headline %}
+{% import '@Storefront/macros.twig' as macros %}
+{% from '@Storefront/macros.twig' import item as render_item %}
+{% block content %}
+    {{ parent() }}{{ block('headline', '@Storefront/base.twig') }}
+    {% include '@Storefront/partial.twig' with {title: title} only %}
+    {{ include(variables: {title: title}, template: ['@Plugin/first.twig', '@Storefront/second.twig']) }}
+    {{ include(templateName) }}{% include '@Storefront/' ~ suffix %}
+    {{ include("@Storefront/#{suffix}.twig") }}
+    {% embed '@Storefront/card.twig' %}
+        {% block content %}{{ parent() }}{% endblock %}
+    {% endembed %}
+    {{ element.include('method call') }}
+    {% from '@Storefront/macros.twig' import item as include %}
+    {{ include('macro call') }}
+{% endblock %}

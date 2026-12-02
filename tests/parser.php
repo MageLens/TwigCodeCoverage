@@ -64,4 +64,40 @@ try {
     same($path, $error->getFile());
 }
 
+$models = [];
+foreach (['base', 'plugin', 'theme'] as $name) {
+    $path = "tests/fixtures/inheritance/$name.twig";
+    // Deliberately give the three files the same logical name.
+    $source = new Source(file_get_contents(dirname(__DIR__) . '/' . $path), '@Storefront/base.twig', $path);
+    $models[$name] = $parser->parse($source);
+    same($models[$name], $parser->parse($source));
+}
+$base = $models['base'];
+$plugin = $models['plugin'];
+$theme = $models['theme'];
+same(['content', 'content'], array_column($plugin['blocks'], 'name'));
+same(4, count(array_unique([$base['blocks'][0]['id'], $plugin['blocks'][0]['id'],
+    $theme['blocks'][0]['id'], $plugin['blocks'][1]['id']])));
+same(['content', 'footer'], array_column($theme['blocks'], 'name'));
+same([2, 2], array_column($theme['blocks'], 'line'));
+same([1, 39], array_column($theme['blocks'], 'column'));
+same(['kind' => 'unresolved', 'values' => []], $theme['references'][0]['target']);
+
+$references = $plugin['references'];
+same(['extends', 'use', 'import', 'from', 'parent', 'block', 'include', 'include', 'include',
+    'include', 'include', 'embed', 'parent', 'from'], array_column($references, 'kind'));
+same(['tag', 'function'], [$references[6]['form'], $references[7]['form']]);
+same([6, 6], array_column(array_slice($references, 4, 2), 'line'));
+same([8, 22], array_column(array_slice($references, 4, 2), 'column'));
+same([['@Storefront/base.twig'], ['@Storefront/trait.twig'], ['@Storefront/macros.twig'],
+    ['@Storefront/macros.twig']], array_map(static fn(array $ref): array => $ref['target']['values'], array_slice($references, 0, 4)));
+same(['@Plugin/first.twig', '@Storefront/second.twig'], $references[7]['target']['values']);
+same(['unresolved', 'unresolved', 'unresolved'], array_map(static fn(array $ref): string => $ref['target']['kind'],
+    array_slice($references, 8, 3)));
+same('headline', $references[5]['blockName']);
+same('content', $references[4]['blockName']);
+same($plugin['blocks'][0]['id'], $references[4]['ownerBlockId']);
+same($plugin['blocks'][1]['id'], $references[12]['ownerBlockId']);
+same($plugin['blocks'][0]['id'], $plugin['blocks'][1]['ownerBlockId']);
+
 echo "Twig parser fixtures passed.\n";
