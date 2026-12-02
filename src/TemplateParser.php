@@ -15,7 +15,6 @@ use Twig\Node\ForNode;
 use Twig\Node\IfNode;
 use Twig\Node\ModuleNode;
 use Twig\Node\Node;
-use Twig\Parser;
 use Twig\Source;
 use Twig\Token;
 use Twig\TokenStream;
@@ -33,7 +32,8 @@ final class TemplateParser
     public function parse(Source $source): array
     {
         $tokens = $this->twig->tokenize($source);
-        $tree = (new Parser($this->twig))->parse(clone $tokens);
+        $parser = new ReferenceAwareParser($this->twig);
+        $tree = $parser->parse(clone $tokens);
         $structures = [];
         $this->indexStructures($tree, $structures);
 
@@ -42,7 +42,7 @@ final class TemplateParser
             'path' => $path,
             'fingerprint' => hash('sha256', $source->getCode()),
             'units' => $this->extractUnits(clone $tokens, $structures),
-            ...TemplateReferences::read($tokens, $source, $path),
+            ...TemplateReferences::read($tokens, $source, $path, $parser->macroCalls()),
         ];
     }
 

@@ -85,7 +85,7 @@ same(['kind' => 'unresolved', 'values' => []], $theme['references'][0]['target']
 
 $references = $plugin['references'];
 same(['extends', 'use', 'import', 'from', 'parent', 'block', 'include', 'include', 'include',
-    'include', 'include', 'embed', 'parent'], array_column($references, 'kind'));
+    'include', 'include', 'embed', 'parent', 'from'], array_column($references, 'kind'));
 same(['tag', 'function'], [$references[6]['form'], $references[7]['form']]);
 same([6, 6], array_column(array_slice($references, 4, 2), 'line'));
 same([8, 22], array_column(array_slice($references, 4, 2), 'column'));

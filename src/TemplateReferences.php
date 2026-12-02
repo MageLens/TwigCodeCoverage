@@ -23,7 +23,7 @@ final class TemplateReferences
     ];
     private const FUNCTIONS = ['include', 'sw_include', 'parent', 'block', 'sw_block'];
 
-    public static function read(TokenStream $stream, Source $source, string $path): array
+    public static function read(TokenStream $stream, Source $source, string $path, array $macroCalls): array
     {
         $tokens = [];
         while (!$stream->isEOF()) {
@@ -79,8 +79,10 @@ final class TemplateReferences
             }
 
             $previous = $tokens[$index - 1] ?? null;
+            $open = $tokens[$index + 1] ?? null;
             if (!$token->test(Token::NAME_TYPE, self::FUNCTIONS)
-                || self::symbol($tokens[$index + 1] ?? null) !== '('
+                || self::symbol($open) !== '('
+                || isset($macroCalls[$open->getOffset()])
                 || $previous?->test(Token::BLOCK_START_TYPE)
                 || in_array(self::symbol($previous), ['.', '?.', '|', 'is', 'is not'], true)) {
                 continue;
